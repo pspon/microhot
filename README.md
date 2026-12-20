@@ -79,6 +79,7 @@ uv run microhot eval      # how well the thresholds match your 👍/👎 ratings
 uv run microhot sources --check   # read every source now and report what each would yield
 uv run pytest
 ```
+pushing to 
 
 ## Credits
 
