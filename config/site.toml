@@ -22,6 +22,7 @@ beat_order = ["ai", "ca", "gov"]
 label_en = "AI"
 label_zh = "AI 動態"
 daily_quota = 8
+thresholds = { T1 = 52, "T1.5" = 57, T2 = 68 }
 
 [beats.ca]
 # Canadian public-sector AI: federal and Ontario government, regulators, legislatures, the broader
@@ -57,6 +58,7 @@ candidate_hours = 36
 boost = [
   # { topic = "canada", points = 8 },
   # { pattern = 'open[- ]weights?', points = 5, label = "open weights" },
+  { topic = "openai", points = 18 },
 ]
 mute = [
   # 'crypto|NFT',
