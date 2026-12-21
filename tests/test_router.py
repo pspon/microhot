@@ -1,4 +1,5 @@
 import json
+from datetime import UTC, datetime
 
 from conftest import NOW, FakeLLM
 
@@ -110,3 +111,10 @@ def test_usage_is_logged_with_cost(project):
     rows = UsageLog(project.data_dir / "usage", project.tz).rows_for_day(NOW)
     assert len(rows) == 1 and rows[0]["provider"] == "claude" and rows[0]["usd"] > 0
     assert json.loads(json.dumps(rows[0]))["ok"] is True
+
+
+def test_a_run_that_crosses_into_the_next_month_still_counts_its_calls(project):
+    usage = UsageLog(project.data_dir / "usage", project.tz)
+    started = datetime(2026, 11, 1, 3, 59, tzinfo=UTC)  # 23:59 on October 31 in Toronto
+    usage.append({"ts": "2026-11-01T04:01:00Z", "day": "2026-10-31", "provider": "claude", "usd": 0.02, "ok": True})
+    assert usage.today_totals(started) == (1, {"claude": 0.02})

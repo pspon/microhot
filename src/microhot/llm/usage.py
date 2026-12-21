@@ -8,7 +8,6 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from ..store import append_jsonl, read_jsonl
-from ..textutil import parse_iso
 
 
 class UsageLog:
@@ -20,9 +19,9 @@ class UsageLog:
         return self.folder / f"{local:%Y-%m}.jsonl"
 
     def append(self, entry: dict) -> None:
-        ts = parse_iso(entry["ts"])
-        assert ts is not None
-        append_jsonl(self._path_for(ts.astimezone(self.tz)), entry)
+        # Filed by the run's local day, which is what the readers look up. A call's own timestamp can
+        # fall in the next month when a run crosses midnight, and the daily caps would miss it.
+        append_jsonl(self.folder / f"{entry['day'][:7]}.jsonl", entry)
 
     def rows_for_month(self, now: datetime) -> list[dict]:
         return read_jsonl(self._path_for(now.astimezone(self.tz)))

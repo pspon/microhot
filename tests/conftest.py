@@ -16,6 +16,7 @@ from microhot.config import load_settings
 from microhot.llm.adapters import LLMError, LLMResult
 
 REPO = Path(__file__).resolve().parents[1]
+FIXTURES = Path(__file__).resolve().parent / "fixtures"  # frozen settings, not the live config/
 # 06:30 in Toronto (EDT): the morning run that builds the edition.
 NOW = datetime(2026, 10, 20, 10, 30, tzinfo=UTC)
 
@@ -163,8 +164,8 @@ class FakeLLM:
 def project(tmp_path, monkeypatch):
     root = tmp_path / "proj"
     (root / "config").mkdir(parents=True)
-    shutil.copy(REPO / "config" / "site.toml", root / "config" / "site.toml")
-    shutil.copy(REPO / "config" / "topics.toml", root / "config" / "topics.toml")
+    shutil.copy(FIXTURES / "site.toml", root / "config" / "site.toml")
+    shutil.copy(FIXTURES / "topics.toml", root / "config" / "topics.toml")
     (root / "config" / "sources.toml").write_text(SOURCES, encoding="utf-8")
     shutil.copytree(REPO / "prompts", root / "prompts")
     monkeypatch.setenv("MICROHOT_DATA", str(root / "data"))
