@@ -16,7 +16,7 @@ Agreed on 2026-10-19. This is the reference for what MicroHOT is and why it is b
 | Languages | English by default at `/`, Traditional Chinese (Taiwan usage) at `/zh-tw/`, one language at a time with a toggle |
 | Cadence | 3 runs a day, about 6:25, 12:25, 18:25 Toronto time, started by a Cloudflare cron Worker with GitHub's schedule as a backup; the first run after 06:00 builds the morning edition |
 | Delivery | The private web page is the source of truth. Optional channels link back to it: GitHub issue (on by default), email, Telegram. Each runs only when enabled and configured |
-| Models | Fallback chain, free first: Gemini Flash-Lite (free tier) → Cloudflare Workers AI → OpenRouter free models → Groq → Claude Haiku 5.5 → DeepSeek → any OpenAI-compatible endpoint. Order is set per step in config |
+| Models | Fallback chain, free first: Gemini Flash-Lite (free tier; Gemini Flash first for writing) → Cloudflare Workers AI → OpenRouter free models → Groq → Claude Haiku 5.5 → DeepSeek → any OpenAI-compatible endpoint. Order is set per step in config |
 | Unconfigured providers | Never called, never counted as failures. A provider is active only when its key (and any `${VAR}` in its URL) is set |
 | Multiple free accounts | Not supported: spreading one workload across several free accounts breaks provider terms (Google restricts projects for quota circumvention; OpenRouter says extra accounts don't add capacity). Headroom comes from more providers, one account each, and more models per account |
 
