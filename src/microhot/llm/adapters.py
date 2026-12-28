@@ -19,6 +19,7 @@ class LLMResult:
     output_tokens: int = 0
     ms: int = 0
     stop: str | None = None
+    served: str | None = None  # the model the provider says answered
 
 
 class LLMError(Exception):
@@ -124,6 +125,7 @@ def call_openai(
         output_tokens=int(usage.get("completion_tokens") or 0),
         ms=ms,
         stop=choice.get("finish_reason"),
+        served=str(data.get("model") or "") or None,
     )
 
 
@@ -168,6 +170,7 @@ def call_anthropic(
         output_tokens=int(usage.get("output_tokens") or 0),
         ms=ms,
         stop=data.get("stop_reason"),
+        served=str(data.get("model") or "") or None,
     )
 
 

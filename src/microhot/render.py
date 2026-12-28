@@ -299,6 +299,7 @@ class SiteBuilder:
         about_ctx = {
             "sources": self._sources_table(),
             "providers": self._providers_table(),
+            "usage_errors": UsageLog.recent_errors(usage.rows_for_month(self.now)),
             "usage_today": UsageLog.summarize(usage.rows_for_day(self.now)),
             "usage_month": UsageLog.summarize(usage.rows_for_month(self.now)),
             "caps": {"calls": self.settings.llm["max_calls_per_day"], "usd": self.settings.llm["usd_cap_per_day"]},

@@ -1,10 +1,15 @@
 import json
 from datetime import UTC, datetime
 
+import httpx
 from conftest import NOW, FakeLLM
 
 from microhot.llm import Router, UsageLog
-from microhot.llm.adapters import LLMError
+from microhot.llm.adapters import LLMError, LLMResult, call_openai
+from microhot.llm.usage import same_model
+from microhot.pipeline import summary_lines
+from microhot.render import SiteBuilder
+from microhot.store import Store
 
 
 def _router(project, fake, environ):
@@ -118,3 +123,52 @@ def test_a_run_that_crosses_into_the_next_month_still_counts_its_calls(project):
     started = datetime(2026, 11, 1, 3, 59, tzinfo=UTC)  # 23:59 on October 31 in Toronto
     usage.append({"ts": "2026-11-01T04:01:00Z", "day": "2026-10-31", "provider": "claude", "usd": 0.02, "ok": True})
     assert usage.today_totals(started) == (1, {"claude": 0.02})
+
+
+def test_usage_shows_each_model_its_errors_and_who_answered(project):
+    def fake(provider, model, *args, **kwargs):
+        if provider.name == "gemini":
+            raise LLMError("timeout", "timeout: secret detail")
+        return LLMResult(text="{}", input_tokens=5, output_tokens=2, served="vendor/surprise-model")
+
+    router = _router(project, fake, {"GEMINI_API_KEY": "a", "GROQ_API_KEY": "b"})
+    asked = project.providers["groq"].models[0]
+    assert router.complete_json("triage", "sys", "x", {}, "triage", _ok, 100).model == asked
+
+    rows = UsageLog(project.data_dir / "usage", project.tz).rows_for_day(NOW)
+    table = {(r["provider"], r["model"]): r for r in UsageLog.summarize(rows)}
+    first = table["gemini", project.providers["gemini"].models[0]]
+    assert first["calls"] == first["failed"] == 2 and first["errors"] == {"timeout": 2}
+    assert table["groq", asked]["errors"] == {} and table["groq", asked]["served"] == ["vendor/surprise-model"]
+    assert UsageLog.recent_errors(rows)[0]["kind"] == "timeout"
+
+    # The run log can be public: it names the model and the kind of error, never the error's text.
+    log = "\n".join(summary_lines({"llm": router.summary()}))
+    assert f"gemini/{first['model']}: 0 ok, failed: 2 timeout" in log and "secret detail" not in log
+
+    SiteBuilder(project, Store(project.data_dir, project.tz), {}, {}, NOW, run_summary={}).build()
+    about = (project.public_dir / "about.html").read_text(encoding="utf-8")
+    assert first["model"] in about and "2 × timed out" in about and "answered by vendor/surprise-model" in about
+    assert "2 × 逾時" in (project.public_dir / "zh-tw" / "about.html").read_text(encoding="utf-8")
+
+
+def test_same_model_ignores_prefixes_free_and_dates():
+    assert same_model("gemini-3.8-flash", "models/gemini-3.8-flash")
+    assert same_model("z-ai/glm-5.3:free", "z-ai/glm-5.3")
+    assert same_model("claude-haiku-5-5", "claude-haiku-5-5-20261001")
+    assert not same_model("gemini-3.8-flash", "gemini-3.8-flash-lite")
+    assert not same_model("openrouter/free", "z-ai/glm-5.3:free")
+
+
+def test_the_configured_model_is_sent_and_the_served_one_recorded(project):
+    sent = {}
+
+    def handler(request):
+        sent.update(json.loads(request.content))
+        return httpx.Response(200, json={"model": "models/served", "choices": [{"message": {"content": "{}"}}]})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        result = call_openai(
+            project.providers["gemini"], "gemini-x", "s", "u", 10, "object", {}, "n", True, client, environ={"GEMINI_API_KEY": "k"}
+        )
+    assert sent["model"] == "gemini-x" and result.served == "models/served"

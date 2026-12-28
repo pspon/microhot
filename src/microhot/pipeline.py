@@ -178,6 +178,10 @@ def summary_lines(report: dict) -> list[str]:
             f"overviews {counts.get('digests', 0)}, awaiting summary {counts.get('awaiting_summary', 0)}"
         ),
     ]
+    # Public repos have public run logs, so only the kind of each error is printed, never its text.
+    for name, tally in sorted((llm.get("by_model") or {}).items()):
+        failed = ", ".join(f"{n} {kind}" for kind, n in sorted(tally["errors"].items()))
+        lines.append(f"  {name}: {tally['ok']} ok" + (f", failed: {failed}" if failed else ""))
     if llm.get("unconfigured"):
         lines.append("not configured (never called): " + ", ".join(sorted(llm["unconfigured"])))
     if llm.get("disabled"):
