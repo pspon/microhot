@@ -26,7 +26,7 @@ from ..config import Provider, Settings
 from ..textutil import to_iso
 from .adapters import LLMError, LLMResult, call
 from .jsonutil import extract_json
-from .usage import UsageLog
+from .usage import UsageLog, error_kind
 
 _MODES = ["schema", "object", "prompt"]
 MAX_FAILURES_PER_RUN = 2
@@ -92,6 +92,7 @@ class Router:
         self.budget_skips: set[str] = set()
         self.exhausted = False
         self.errors: list[str] = []
+        self.by_model: dict[str, dict] = {}
         self.run_calls = 0
         self.run_ok = 0
         self.run_usd = 0.0
@@ -116,6 +117,7 @@ class Router:
             "ok_calls": self.run_ok,
             "usd": round(self.run_usd, 6),
             "errors": self.errors[-20:],
+            "by_model": self.by_model,
         }
 
     # ---- budget --------------------------------------------------------------------------
@@ -140,6 +142,12 @@ class Router:
         self.run_calls += 1
         self.run_ok += 1 if ok else 0
         self.run_usd += usd
+        tally = self.by_model.setdefault(f"{provider.name}/{model}", {"ok": 0, "errors": {}})
+        if ok:
+            tally["ok"] += 1
+        else:
+            kind = error_kind(error)
+            tally["errors"][kind] = tally["errors"].get(kind, 0) + 1
         self.usd_today[provider.name] = self.usd_today.get(provider.name, 0.0) + usd
         now = datetime.now(self.now.tzinfo) if self.now.tzinfo else self.now
         self.usage.append(
@@ -149,6 +157,7 @@ class Router:
                 "step": step,
                 "provider": provider.name,
                 "model": model,
+                "served": result.served if result else None,
                 "ok": ok,
                 "error": error,
                 "in": result.input_tokens if result else 0,

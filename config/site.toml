@@ -181,6 +181,8 @@ base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
 models = ["gemini-3.8-flash"]
 key_env = "GEMINI_API_KEY"
 json_mode = "schema"
+# Shorter than the default 90 s: a timeout is retried once before Flash-Lite takes over.
+timeout_s = 45
 free = true
 extra = { reasoning_effort = "low" }
 
