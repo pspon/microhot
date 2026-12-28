@@ -15,9 +15,9 @@ for. One key is enough to start.
 |---|---|---|
 | `GEMINI_API_KEY` | Google AI Studio → Get API key. Leave billing off for that project to stay on the free tier. | Free (free-tier prompts may be used by Google to improve its products) |
 | `ANTHROPIC_API_KEY` | Claude Console → API keys (platform.claude.com/settings/keys) | About $0.18/month if it did all the work |
-| `GROQ_API_KEY` | GroqCloud console → API keys | Free plan |
+| `GROQ_API_KEY` | GroqCloud console → API keys | Free plan; its per-minute token limit may reject full scoring calls |
 | `OPENROUTER_API_KEY` | OpenRouter → Keys. Free models allow 50 requests/day, or 1,000 after a one-time $10 credit purchase. | Free models |
-| `MISTRAL_API_KEY` | Mistral console → API keys (free mode) | Free mode |
+| `MISTRAL_API_KEY` | Mistral console → API keys, with pay-as-you-go billing on. Also add `"mistral"` to the `triage` and `write` lists in `config/site.toml`. | Paid (free mode no longer includes API usage) |
 | `DEEPSEEK_API_KEY` | DeepSeek platform → API keys | About $0.25–0.50/month if it did all the work |
 | `CLOUDFLARE_AI_TOKEN` | Cloudflare → My Profile → API Tokens, with Workers AI permission (also needs `CLOUDFLARE_ACCOUNT_ID`) | Daily free allowance |
 
