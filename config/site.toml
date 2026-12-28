@@ -143,7 +143,7 @@ half_life_hours = 24
 # it is defined below AND its key (plus any ${VAR} in its base_url) is set as a secret.
 # Unconfigured providers are never called and never count as failures.
 triage = ["gemini", "cloudflare", "openrouter", "groq", "claude", "deepseek"]
-write = ["gemini", "cloudflare", "openrouter", "claude", "groq", "deepseek"]
+write = ["gemini_flash", "gemini", "cloudflare", "openrouter", "claude", "groq", "deepseek"]
 # Overviews for big stories and the weekly/monthly reviews use the write list unless set here:
 # digest = ["claude", "gemini"]
 # review = ["gemini", "claude"]
@@ -173,6 +173,17 @@ json_mode = "schema"
 free = true
 extra = { reasoning_effort = "low" }
 
+[providers.gemini_flash]
+# Same key as above, for writing only: the free tier reportedly allows about 20 Flash requests a day,
+# after which writing falls back to Flash-Lite. Keep billing off on the Google project to stay free.
+api = "openai"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+models = ["gemini-3.8-flash"]
+key_env = "GEMINI_API_KEY"
+json_mode = "schema"
+free = true
+extra = { reasoning_effort = "low" }
+
 [providers.groq]
 # The free plan's tokens-per-minute limit (reported as 8,000) may reject a full 20-story scoring call.
 api = "openai"
@@ -184,12 +195,15 @@ free = true
 
 [providers.openrouter]
 # Free models end in ":free"; "openrouter/free" picks any available free model.
+# A provider is dropped for the rest of a run after two failures, so the order matters; models that
+# no longer exist are skipped and don't count. The free GLM 5.3 may end in January 2027.
 api = "openai"
 base_url = "https://openrouter.ai/api/v1"
-models = ["google/gemma-4-31b-it:free", "openrouter/free"]
+models = ["prime-intellect/intellect-4:free", "z-ai/glm-5.3:free", "google/gemma-4-31b-it:free", "openrouter/free"]
 key_env = "OPENROUTER_API_KEY"
 json_mode = "object"
 free = true
+extra = { reasoning = { effort = "low" } }
 
 [providers.mistral]
 # Not in the lists above: free mode no longer includes API usage, so this needs pay-as-you-go billing.
