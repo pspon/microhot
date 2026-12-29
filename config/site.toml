@@ -143,7 +143,7 @@ half_life_hours = 24
 # it is defined below AND its key (plus any ${VAR} in its base_url) is set as a secret.
 # Unconfigured providers are never called and never count as failures.
 triage = ["gemini", "cloudflare", "openrouter", "groq", "claude", "deepseek"]
-write = ["gemini_flash", "gemini", "cloudflare", "openrouter", "claude", "groq", "deepseek"]
+write = ["gemini", "cloudflare", "openrouter", "claude", "groq", "deepseek"]
 # Overviews for big stories and the weekly/monthly reviews use the write list unless set here:
 # digest = ["claude", "gemini"]
 # review = ["gemini", "claude"]
@@ -174,8 +174,9 @@ free = true
 extra = { reasoning_effort = "low" }
 
 [providers.gemini_flash]
-# Same key as above, for writing only: the free tier reportedly allows about 20 Flash requests a day,
-# after which writing falls back to Flash-Lite. Keep billing off on the Google project to stay free.
+# Not in the lists above: on December 28-29, 2026 all four of its calls timed out (at 90 s, then 45 s).
+# To try it again, put "gemini_flash" first in the write list. Same key as above; the free tier reportedly
+# allows about 20 Flash requests a day. Keep billing off on the Google project to stay free.
 api = "openai"
 base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
 models = ["gemini-3.8-flash"]
